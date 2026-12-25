@@ -1,0 +1,1 @@
+{% load i18n %}<div class="bugloop"><ul>{% for item in activity %}<li>{{ item.created_at|date:"DATETIME_FORMAT" }} · {{ item.actor|default:_("reporter or automatic") }} · {{ item.field }}: {{ item.old|default:"-" }} → {{ item.new|default:"-" }}</li>{% empty %}<li>{% translate "No changes yet." %}</li>{% endfor %}</ul></div>

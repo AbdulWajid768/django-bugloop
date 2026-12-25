@@ -1,0 +1,20 @@
+{% load bugloop static %}<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bugloop demo</title><link rel="stylesheet" href="{% static 'bugloop/pages.css' %}"></head>
+<body><main>
+<h1>Bugloop demo</h1>
+<p>Press the button to make a background request fail, then report it.</p>
+<p><button id="pay">Pay now</button> <a href="/checkout/">Or open the broken page</a></p>
+<p data-bugloop-mask>Card ending 4242 (hidden in page captures)</p>
+<p><label for="note">Note</label><textarea id="note">Form fields are hidden too</textarea></p>
+<p id="result" role="status"></p>
+</main>
+{% bugloop_widget %}
+<script>
+document.getElementById("pay").addEventListener("click", async () => {
+  const answer = await fetch("/checkout/");
+  document.getElementById("result").textContent = `The payment failed (${answer.status}).`;
+});
+</script>
+</body></html>

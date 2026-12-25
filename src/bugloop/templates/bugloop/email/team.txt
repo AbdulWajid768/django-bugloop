@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% if kind == "team_new" %}{% translate "A new bug report came in." %}{% elif kind == "team_reopened" %}{% translate "The reporter says this is not fixed." %}{% else %}{% translate "The reporter replied." %}{% endif %}
+
+{{ report.reference }}: {{ report.summary }}
+{% translate "Page" %}: {{ report.page_url|default:"-" }}
+{% translate "Server error linked" %}: {% if report.errors.exists %}{% translate "yes" %}{% else %}{% translate "no" %}{% endif %}
+{% if message %}
+{{ message }}
+{% endif %}{% if admin_url %}
+{{ admin_url }}{% endif %}
+{% endautoescape %}

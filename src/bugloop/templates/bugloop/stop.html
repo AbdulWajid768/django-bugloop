@@ -1,0 +1,12 @@
+{% extends "bugloop/base.html" %}{% load i18n %}
+{% block title %}{% translate "Email updates" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Email updates" %}</h1>
+{% if report.wants_updates %}
+<p>{% blocktranslate with reference=report.reference %}Stop all emails about report {{ reference }}?{% endblocktranslate %}</p>
+<form method="post">{% csrf_token %}<p><button type="submit">{% translate "Stop emails" %}</button></p></form>
+{% else %}
+<p>{% blocktranslate with reference=report.reference %}You will get no more emails about report {{ reference }}.{% endblocktranslate %}</p>
+{% endif %}
+<p><a href="{% url 'bugloop:track' token %}">{% translate "Back to the report" %}</a></p>
+{% endblock %}

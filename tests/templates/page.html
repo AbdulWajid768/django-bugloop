@@ -1,0 +1,18 @@
+{% load bugloop %}<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Shop</title>
+<style nonce="{{ csp_nonce }}">
+body { margin: 0; background: #ffffff; height: 3000px; font: 16px sans-serif; }
+#secret, #field, #open { position: absolute; left: 20px; width: 200px; height: 40px; margin: 0; }
+#secret { top: 20px; background: #ff0000; }
+#field { top: 80px; background: #00ff00; border: 0; color: #00ff00; }
+#open { top: 140px; background: #0000ff; }
+#fixed { position: fixed; top: 200px; left: 20px; width: 200px; height: 40px; background: #00ffff; }
+</style>
+</head>
+<body>
+<p id="secret" data-bugloop-mask>Card 4242</p>
+<input id="field" value="hunter2" aria-label="field">
+<p id="open"></p><p id="fixed"></p>
+{% bugloop_widget %}
+</body></html>

@@ -1,0 +1,11 @@
+{% load i18n %}{% if error_id %}<form class="bugloop-crash" method="post" action="{% url 'bugloop:create' %}">
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token_value }}">
+<input type="hidden" name="error_ids" value="{{ error_id }}">
+<input type="hidden" name="page_url" value="{{ page_url }}">
+<p hidden><label>{% translate "Leave this field empty" %} <input name="{{ trap_field }}" tabindex="-1" autocomplete="off"></label></p>
+<p><label for="bugloop-description">{% translate "What were you doing when this happened?" %}</label>
+<textarea id="bugloop-description" name="description" rows="4" maxlength="5000" required></textarea></p>
+<p><label for="bugloop-email">{% translate "Email, if you want updates (optional)" %}</label>
+<input id="bugloop-email" name="email" type="email" autocomplete="email"></p>
+<p><button type="submit">{% translate "Send report" %}</button></p>
+</form>{% endif %}

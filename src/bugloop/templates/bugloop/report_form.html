@@ -1,0 +1,16 @@
+{% extends "bugloop/base.html" %}{% load i18n %}
+{% block title %}{% translate "Report a problem" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Report a problem" %}</h1>
+<p class="error" role="alert">{{ message }}</p>
+<form method="post" action="{% url 'bugloop:create' %}">
+{% csrf_token %}
+<input type="hidden" name="error_ids" value="{{ values.error_ids }}">
+<input type="hidden" name="page_url" value="{{ values.page_url }}">
+<p><label for="description">{% translate "What went wrong?" %}</label>
+<textarea id="description" name="description" rows="5" maxlength="5000" required>{{ values.description }}</textarea></p>
+<p><label for="email">{% translate "Email, if you want updates (optional)" %}</label>
+<input id="email" name="email" type="email" autocomplete="email" value="{{ values.email }}"></p>
+<p><button type="submit">{% translate "Send report" %}</button></p>
+</form>
+{% endblock %}

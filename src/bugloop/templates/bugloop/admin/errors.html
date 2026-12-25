@@ -1,0 +1,14 @@
+{% load i18n %}<div class="bugloop">{% for error in errors %}
+<details class="bugloop-error"{% if forloop.first %} open{% endif %}><summary><strong>{{ error.event.exception_type }}</strong>{% if error.event.message %}: {{ error.event.message|truncatechars:200 }}{% endif %}</summary>
+<p class="bugloop-meta">{{ error.event.method }} {{ error.event.route|default:"-" }} · {{ error.event.created_at|date:"DATETIME_FORMAT" }}{% if error.event.release %} · {{ error.event.release }}{% endif %}{% if error.event.user %} · {{ error.event.user }}{% endif %}</p>
+{% if error.other_user %}<p class="bugloop-note">{% translate "This error happened under a different account from the report." %}</p>{% endif %}
+{% if error.borrowed %}<p class="bugloop-note">{% translate "Many identical errors happened at once. This traceback is from another one of them." %}</p>{% endif %}
+{% for part in error.traceback %}
+{% if part.relation %}<p class="bugloop-note">{% if part.relation == "cause" %}{% translate "Caused directly by:" %}{% else %}{% translate "Raised while handling:" %}{% endif %}</p>{% endif %}
+<p><strong>{{ part.type }}</strong>{% if part.message %}: {{ part.message }}{% endif %}</p>
+<ol class="bugloop-frames">{% for frame in part.frames %}<li{% if frame.in_app %} class="bugloop-ours"{% endif %}><details{% if frame.in_app %} open{% endif %}><summary><code>{{ frame.file }}:{{ frame.line }}</code> {{ frame.function }}</summary>
+<pre>{% for line in frame.source %}<span{% if line.0 == frame.line %} class="bugloop-hit"{% endif %}>{{ line.0 }}  {{ line.1 }}</span>
+{% endfor %}</pre></details></li>{% endfor %}</ol>
+{% empty %}<p>{% translate "No traceback was stored." %}</p>{% endfor %}
+</details>
+{% empty %}<p>{% translate "No server error is linked to this report." %}</p>{% endfor %}</div>

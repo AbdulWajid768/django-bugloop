@@ -1,0 +1,2 @@
+{% load i18n %}<div class="bugloop">{% for item in attachments %}{% url "bugloop:attachment" item.pk as address %}<a href="{{ address }}" target="_blank" rel="noopener"><img class="bugloop-image" src="{{ address }}" alt="{% blocktranslate with number=forloop.counter %}Image {{ number }} from the reporter{% endblocktranslate %}" loading="lazy"></a>
+{% empty %}<p>{% translate "No images." %}</p>{% endfor %}</div>

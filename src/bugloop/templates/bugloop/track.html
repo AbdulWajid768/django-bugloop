@@ -1,0 +1,47 @@
+{% extends "bugloop/base.html" %}{% load i18n %}
+{% block title %}{{ report.reference }}{% endblock %}
+{% block content %}
+<h1>{% blocktranslate with reference=report.reference %}Your report {{ reference }}{% endblocktranslate %}</h1>
+<p class="status"><strong>{{ report.get_status_display }}</strong>{% if report.status == "closed" and report.resolution %} · {{ report.get_resolution_display }}{% endif %}
+<br><span class="quiet">{% blocktranslate with date=report.created_at|date:"DATETIME_FORMAT" %}Sent {{ date }}{% endblocktranslate %}</span></p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if waiting %}
+<section class="question" aria-labelledby="question">
+<h2 id="question">{% translate "We fixed this. Does it work for you now?" %}</h2>
+<form method="post" action="{% url 'bugloop:answer' token %}">
+{% csrf_token %}
+<p><label for="answer-body">{% translate "Anything to add? (optional)" %}</label>
+<textarea id="answer-body" name="body" rows="3" maxlength="{{ max_text }}">{{ draft }}</textarea></p>
+<p><button type="submit" name="fixed" value="yes">{% translate "Yes, it works" %}</button>
+<button type="submit" name="fixed" value="no" class="second">{% translate "No, still broken" %}</button></p>
+</form>
+</section>
+{% endif %}
+
+<h2>{% translate "Conversation" %}</h2>
+<ol class="messages">
+<li class="mine"><p class="quiet">{% translate "You" %}</p>{{ report.description|linebreaks }}</li>
+{% for message in messages_ %}
+<li class="{% if message.kind == 'reporter' %}mine{% else %}theirs{% endif %}">
+<p class="quiet">{% if message.kind == "reporter" %}{% translate "You" %}{% else %}{% translate "The team" %}{% endif %} · {{ message.created_at|date:"DATETIME_FORMAT" }}</p>
+{{ message.body|linebreaks }}</li>
+{% endfor %}
+</ol>
+
+{% if can_reply and not waiting %}
+<form method="post" action="{% url 'bugloop:reply' token %}">
+{% csrf_token %}
+<p><label for="body">{% translate "Add a message" %}</label>
+<textarea id="body" name="body" rows="4" maxlength="{{ max_text }}" required>{{ draft }}</textarea></p>
+<p><button type="submit">{% translate "Send message" %}</button></p>
+</form>
+{% elif can_reopen %}
+<form method="post" action="{% url 'bugloop:answer' token %}">
+{% csrf_token %}
+<p><label for="reopen-body">{% translate "Is it broken again? Tell us what happens." %}</label>
+<textarea id="reopen-body" name="body" rows="3" maxlength="{{ max_text }}">{{ draft }}</textarea></p>
+<p><button type="submit" name="fixed" value="no">{% translate "Reopen this report" %}</button></p>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,70 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: jobs only read the repository unless they ask for more.
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python: "3.10", django: "5.2" }
+          - { python: "3.12", django: "5.2" }
+          - { python: "3.13", django: "6.0" }
+          - { python: "3.13", django: "6.1" }
+          - { python: "3.14", django: "6.1" }
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - run: pip install "Django~=${{ matrix.django }}.0" -e ".[test]" "psycopg[binary]"
+      - run: pytest --cov --cov-report=term-missing
+      - name: PostgreSQL
+        run: pytest
+        env:
+          BUGLOOP_TEST_PG_PORT: "5432"
+          BUGLOOP_TEST_PG_PASSWORD: postgres
+
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[test,browser]"
+      - run: playwright install --with-deps ${{ matrix.engine }}
+      - run: pytest -m browser
+        env:
+          BUGLOOP_TEST_BROWSERS: ${{ matrix.engine }}
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check src tests example
+      - run: ruff format --check src tests example

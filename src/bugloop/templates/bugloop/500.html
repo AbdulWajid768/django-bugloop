@@ -1,0 +1,7 @@
+{% extends "bugloop/base.html" %}{% load i18n bugloop %}
+{% block title %}{% translate "Something went wrong" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Something went wrong" %}</h1>
+<p>{% translate "The error is on our side and has been recorded. A short note from you helps us fix it faster." %}</p>
+{% bugloop_crash_form %}
+{% endblock %}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Packaging
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+
+# Tests, coverage and linting
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+/test-results/
+
+# Example project
+example/db.sqlite3
+example/bugloop_private/
+example/staticfiles/
+
+# Editors and OS
+.claude/
+.idea/
+.DS_Store

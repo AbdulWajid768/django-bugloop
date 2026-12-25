@@ -1,0 +1,5 @@
+{% load i18n %}<div class="bugloop">
+{% if browser %}<dl>{% for name, value in browser %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}
+{% if requests %}<h4>{% translate "Failed requests" %}</h4><ul>{% for item in requests %}<li><code>{{ item.method }} {{ item.url }}</code> {{ item.status|default:_("no answer") }}</li>{% endfor %}</ul>{% endif %}
+{% if console %}<h4>{% translate "Errors on the page" %}</h4><ul>{% for item in console %}<li><code>{{ item.text }}</code></li>{% endfor %}</ul>{% endif %}
+{% if not browser and not requests and not console %}<p>{% translate "The report came without browser details." %}</p>{% endif %}</div>

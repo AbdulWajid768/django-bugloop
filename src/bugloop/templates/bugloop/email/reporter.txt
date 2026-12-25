@@ -1,0 +1,14 @@
+{% load i18n %}{% autoescape off %}{% if kind == "received" %}{% blocktranslate with reference=report.reference %}Thank you for your report. Its reference is {{ reference }}.
+
+We will email you when there is news.{% endblocktranslate %}{% elif kind == "reply" %}{% blocktranslate with reference=report.reference %}There is a new reply to your report {{ reference }}.{% endblocktranslate %}{% elif kind == "needs_info" %}{% blocktranslate with reference=report.reference %}We need a little more information about your report {{ reference }}.{% endblocktranslate %}{% elif kind == "resolved" %}{% blocktranslate with reference=report.reference %}We fixed the problem you reported in {{ reference }}. Does it work for you now?
+
+Please open the link below and tell us.{% endblocktranslate %}{% elif kind == "closed" %}{% blocktranslate with reference=report.reference resolution=report.get_resolution_display %}Your report {{ reference }} was closed: {{ resolution }}.{% endblocktranslate %}{% endif %}{% if message %}
+
+{{ message }}{% endif %}
+
+{% translate "Follow your report:" %}
+{{ tracking_url }}
+
+{% translate "Not your report, or no more emails wanted?" %}
+{{ stop_url }}
+{% endautoescape %}

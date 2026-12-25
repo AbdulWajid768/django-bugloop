@@ -1,0 +1,13 @@
+.bugloop { max-width: 60rem; overflow-wrap: anywhere; }
+.bugloop pre { overflow-x: auto; margin: .25rem 0 .75rem; padding: .5rem; border: 1px solid var(--hairline-color, #ccc); }
+.bugloop summary { cursor: pointer; }
+.bugloop-meta, .bugloop-note { opacity: .8; }
+.bugloop-message { margin: 0 0 .75rem; padding: .5rem .75rem; border: 1px solid var(--hairline-color, #ccc); border-radius: 4px; }
+.bugloop-internal { border-style: dashed; }
+.bugloop-frames { margin: 0; padding-left: 1.5rem; }
+.bugloop-frames li:not(.bugloop-ours) { opacity: .75; }
+.bugloop-hit { font-weight: 700; }
+.bugloop-image { max-width: 100%; max-height: 24rem; border: 1px solid var(--hairline-color, #ccc); }
+.bugloop dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0; }
+.bugloop dt { font-weight: 700; }
+.bugloop dd { margin: 0; }

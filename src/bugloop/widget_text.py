@@ -1,0 +1,57 @@
+"""The widget's words, translated here so the script needs no catalogue."""
+
+from django.utils.translation import gettext as _
+
+
+def strings() -> dict[str, str]:
+    return {
+        "button": _("Report a problem"),
+        "title": _("Report a problem"),
+        "description": _("What went wrong?"),
+        "more": _("Add more detail"),
+        "expected": _("What did you expect to happen?"),
+        "steps": _("What did you do before it happened?"),
+        "email": _("Email, if you want updates (optional)"),
+        "website": _("Leave this field empty"),
+        "capture": _("Capture this page"),
+        "capturing": _("Capturing…"),
+        "capture_failed": _("This page could not be captured. You can add an image instead."),
+        "choose": _("Add an image"),
+        "paste_hint": _("You can also paste an image."),
+        "included": _("What's included"),
+        "included_hint": _(
+            "This helps us find the cause. Passwords and keys are removed where we recognise them."
+        ),
+        "include": _("Include technical details"),
+        "send": _("Send report"),
+        "sending": _("Sending…"),
+        "retry": _("Try again"),
+        "cancel": _("Cancel"),
+        "close": _("Close"),
+        "done_title": _("Thank you, we got it"),
+        "done": _("Your reference is"),
+        "track": _("Follow this report"),
+        "failed": _("The report could not be sent. Your text is still here."),
+        "required": _("Please describe what went wrong."),
+        "too_large": _("This image is too large."),
+        "too_many": _("You cannot add more images."),
+        "bad_image": _("This file is not an image we can read."),
+        "guest": _("You have been signed out. You can still send this as a guest."),
+        "send_guest": _("Send as guest"),
+        "not_allowed": _("Please sign in to send a report."),
+        "edit_title": _("Mark up the image"),
+        "box": _("Box"),
+        "arrow": _("Arrow"),
+        "blackout": _("Black out"),
+        "undo": _("Undo"),
+        "attach": _("Use this image"),
+        "canvas": _("Image to mark up. Drag to draw, or use the arrow keys to place a shape."),
+        "remove": _("Remove image"),
+        "image": _("Image"),
+        "edit": _("Mark up image"),
+        "page": _("Page"),
+        "browser": _("Browser"),
+        "requests": _("Failed requests"),
+        "console": _("Errors on the page"),
+        "none": _("None"),
+    }

@@ -1,0 +1,7 @@
+include LICENSE README.md CHANGELOG.md
+recursive-include src/bugloop/templates *.html *.txt
+recursive-include src/bugloop/static *
+include src/bugloop/py.typed
+prune tests
+prune example
+prune docs
