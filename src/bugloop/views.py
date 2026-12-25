@@ -334,4 +334,11 @@ def server_error(request, template_name="500.html"):
         return HttpResponseServerError(html)
     except Exception:
         logger.exception("Bugloop could not show its error page")
+    try:
         return defaults.server_error(request, template_name)
+    except Exception:
+        # The project's own 500.html is broken. Raising here would make every
+        # middleware fail in turn, and store the same error once for each.
+        return HttpResponseServerError(
+            "<!doctype html><title>500</title><h1>Server Error (500)</h1>"
+        )

@@ -100,6 +100,12 @@ def test_missing_urls(settings):
     assert [m.id for m in checks.check_urls()] == ["bugloop.E002"]
 
 
+def test_reports_missing_from_the_admin(settings):
+    # A project with its own AdminSite: Bugloop registers with the default one.
+    settings.ROOT_URLCONF = "tests.no_admin_urls"
+    assert [m.id for m in checks.check_urls()] == ["bugloop.W005"]
+
+
 def render(source, **context):
     return Template("{% load bugloop %}" + source).render(Context(context))
 

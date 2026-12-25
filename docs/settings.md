@@ -65,6 +65,21 @@ app.autodiscover_tasks(["bugloop.contrib"], related_name="celery")
 By default emails are sent during the visitor's request, with a limit of five
 seconds for each connection.
 
+## Your own admin site
+
+Bugloop registers with Django's default admin site. If your project has its own
+`AdminSite`, register the models with that one too, in the `admin.py` where you
+register your own. In `urls.py` it is too late:
+
+```python
+from bugloop.admin import ErrorEventAdmin, ReportAdmin, SavedReplyAdmin
+from bugloop.models import ErrorEvent, Report, SavedReply
+
+my_admin_site.register(Report, ReportAdmin)
+my_admin_site.register(ErrorEvent, ErrorEventAdmin)
+my_admin_site.register(SavedReply, SavedReplyAdmin)
+```
+
 ## Signals
 
 `bugloop.signals` has `report_created` (`report`), `report_status_changed`

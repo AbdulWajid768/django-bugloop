@@ -271,6 +271,16 @@ def test_error_page_falls_back(visitor, monkeypatch):
     assert response.status_code == 500 and b"Server Error (500)" in response.content
 
 
+def test_a_broken_error_page_is_recorded_once(visitor, settings, tmp_path):
+    (tmp_path / "500.html").write_text("{% url 'missing' %}")
+    settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
+    for accept in ("text/html", "*/*"):
+        ErrorEvent.objects.all().delete()
+        response = visitor.get("/boom/", headers={"Accept": accept})
+        assert response.status_code == 500 and b"Server Error (500)" in response.content
+        assert ErrorEvent.objects.get().exception_type == "ValueError"
+
+
 def test_context_is_json_serialisable_garbage(send):
     context = {"requests": [{"url": 5, "status": "x", "at": -1}], "console": [{"text": ["a"]}]}
     assert send(context=context).status_code == 201

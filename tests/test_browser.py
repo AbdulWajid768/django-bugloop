@@ -487,6 +487,12 @@ def test_capture_hides_masked_canvas_video_and_frame(page, live_server):
           const ready = new Promise((done) => { frame.onload = done; });
           frame.srcdoc = '<body style="margin:0"><p style="margin:0;height:60px;background:#ff00ff">';
           place(frame, 180);
+          const button = document.createElement('input');
+          button.type = 'submit';
+          button.value = 'Pay';
+          button.style.cssText =
+            'position:absolute;left:300px;top:260px;width:60px;height:60px;background:#00ff80;border:0';
+          document.body.append(button);
           return ready;
         }"""
     )
@@ -497,6 +503,7 @@ def test_capture_hides_masked_canvas_video_and_frame(page, live_server):
     submit(page)
     found = {color for _, color in stored_image().getcolors(1 << 24)}
     assert (255, 0, 255) not in found
+    assert (0, 255, 128) in found, "buttons are not private"
 
 
 def test_button_returns_after_the_body_is_replaced(page, live_server):

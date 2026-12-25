@@ -630,8 +630,10 @@ a { color: var(--accent); }
         });
 
   const FIELDS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+  const BUTTONS = new Set(["submit", "button", "reset"]); // inputs that hold a label, not an answer
+  const isField = (element) => FIELDS.has(element.tagName) && !(element.tagName === "INPUT" && BUTTONS.has(element.type));
   const isPrivate = (element) =>
-    FIELDS.has(element.tagName) || element.hasAttribute("data-bugloop-mask") || element.isContentEditable || element.hasAttribute("contenteditable");
+    isField(element) || element.hasAttribute("data-bugloop-mask") || element.isContentEditable || element.hasAttribute("contenteditable");
 
   /** The capture library copies styles into style attributes, which a CSP may forbid. */
   const stylesAllowed = () => {

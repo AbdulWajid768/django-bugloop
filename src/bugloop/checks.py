@@ -101,6 +101,17 @@ def check_urls(app_configs=None, **kwargs):
                 id="bugloop.E002",
             )
         ]
+    try:
+        reverse("admin:bugloop_report_changelist")
+    except NoReverseMatch:
+        return [
+            Warning(
+                "Bug reports are not in this project's admin, so nobody can read them.",
+                hint="Install Django's admin. If you use your own AdminSite, register "
+                "Bugloop's models with it: see 'Your own admin site' in Bugloop's settings docs.",
+                id="bugloop.W005",
+            )
+        ]
     return []
 
 
