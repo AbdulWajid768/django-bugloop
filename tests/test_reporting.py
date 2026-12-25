@@ -8,8 +8,10 @@ from django.test import Client
 from django.utils import timezone
 from rest_framework_simplejwt.tokens import AccessToken
 
+from bugloop import services
 from bugloop.models import Attachment, ErrorEvent, Report
 from bugloop.storage import private_storage
+from bugloop.tokens import tracking_url
 from tests.conftest import PNG
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -273,3 +275,39 @@ def test_context_is_json_serialisable_garbage(send):
     context = {"requests": [{"url": 5, "status": "x", "at": -1}], "console": [{"text": ["a"]}]}
     assert send(context=context).status_code == 201
     assert json.dumps(Report.objects.get().context)
+
+
+def test_half_an_emoji_does_not_lose_the_report(send):
+    # The widget cuts long console lines, which can split an emoji in two.
+    console = [{"level": "error", "text": "boom \ud83d"}]
+    assert send(context={"console": console}).status_code == 201
+    assert Report.objects.get().context["console"][0]["text"] == "boom "
+
+
+def test_line_breaks_count_once(send):
+    # Browsers count a line break as one character but send two.
+    text = ("x" * 48 + "\r\n") * 102
+    assert len(text) > 5000 and send(description=text).status_code == 201
+
+
+def test_ipv4_guests_on_an_ipv6_server_are_told_apart(send):
+    for _ in range(5):
+        assert send(Client(REMOTE_ADDR="::ffff:8.8.8.8")).status_code == 201
+    assert send(Client(REMOTE_ADDR="::ffff:8.8.8.8")).status_code == 429
+    assert send(Client(REMOTE_ADDR="::ffff:1.1.1.1")).status_code == 201
+
+
+def test_guests_get_through_a_login_wall(send, visitor, report, staff, settings):
+    settings.MIDDLEWARE = [
+        *settings.MIDDLEWARE,
+        "django.contrib.auth.middleware.LoginRequiredMiddleware",
+    ]
+    assert send().status_code == 201
+    assert visitor.get("/bugs/api/config/").status_code == 200
+    link = tracking_url(report).removeprefix("https://example.com")
+    assert visitor.get(link).status_code == 200
+    assert visitor.get(link + "stop/").status_code == 200
+    guest = Client()  # without the CSRF check, which is not the point here
+    services.change_status(report, Report.Status.RESOLVED, actor=staff)
+    assert guest.post(link + "answer/", {"fixed": "no"}).headers["Location"] == link
+    assert guest.post(link + "reply/", {"body": "Hi"}).headers["Location"] == link

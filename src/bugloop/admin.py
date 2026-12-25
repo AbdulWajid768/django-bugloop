@@ -142,7 +142,14 @@ class ReportAdmin(admin.ModelAdmin):
         "age",
     ]
     list_display_links = ["reference_label", "summary_label"]
-    list_filter = ["status", "priority", HasErrorFilter, "assignee", "release", "created_at"]
+    list_filter = [
+        "status",
+        "priority",
+        HasErrorFilter,
+        ("assignee", admin.RelatedOnlyFieldListFilter),
+        "release",
+        "created_at",
+    ]
     list_select_related = ["assignee", "reporter"]
     search_fields = ["=id", "description", "email", "page_url", "errors__exception_type"]
     search_help_text = _("Reference, description, email, page or exception")

@@ -4,6 +4,7 @@ import functools
 import logging
 from urllib.parse import urlsplit
 
+from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import (
     BadRequest,
     RequestDataTooBig,
@@ -49,6 +50,7 @@ def _same_origin(request) -> bool:
     return not origin or urlsplit(origin).netloc == request.get_host()
 
 
+@login_not_required
 @never_cache
 @require_GET
 def config(request):
@@ -100,6 +102,7 @@ def _too_large(request):
     return _error(request, 413, "too_large", message)
 
 
+@login_not_required
 @csrf_exempt  # auth.get_user checks the token whenever a session is used
 @never_cache
 @require_POST
@@ -225,12 +228,14 @@ def _limited(request, token, report):
     return response
 
 
+@login_not_required
 @require_GET
 @_tracking
 def track(request, token, report):
     return _page(request, token, report)
 
 
+@login_not_required
 @require_POST
 @_tracking
 def reply(request, token, report):
@@ -242,10 +247,13 @@ def reply(request, token, report):
     try:
         services.reporter_reply(report, body)
     except services.InvalidChange:
-        return _page(request, token, report, error=_("This report is closed."), status=409)
+        report.refresh_from_db()
+        error = _("This report is closed.")
+        return _page(request, token, report, error=error, draft=body, status=409)
     return redirect("bugloop:track", token)
 
 
+@login_not_required
 @require_POST
 @_tracking
 def answer(request, token, report):
@@ -268,6 +276,7 @@ def answer(request, token, report):
     return redirect("bugloop:track", token)
 
 
+@login_not_required
 @require_http_methods(["GET", "HEAD", "POST"])
 @_tracking
 def stop(request, token, report):

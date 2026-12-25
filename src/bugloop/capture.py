@@ -67,7 +67,7 @@ def _frames(exc: BaseException) -> list[dict]:
         frames.append(
             {
                 "file": code.co_filename,
-                "line": line,
+                "line": line or 0,  # generated code can lack line numbers
                 "function": _function_name(code),
                 "module": frame.f_globals.get("__name__") or "",
                 "in_app": _in_app(code.co_filename),
@@ -76,7 +76,8 @@ def _frames(exc: BaseException) -> list[dict]:
     if len(frames) > MAX_FRAMES:  # deep recursion: the two ends tell the story
         frames = frames[:10] + frames[10 - MAX_FRAMES :]
     for frame in frames:
-        numbers = range(max(1, frame["line"] - CONTEXT_LINES), frame["line"] + CONTEXT_LINES + 1)
+        line = frame["line"]
+        numbers = range(max(1, line - CONTEXT_LINES), line + CONTEXT_LINES + 1) if line else ()
         frame["source"] = [
             [number, scrub_source(text.rstrip())]
             for number in numbers

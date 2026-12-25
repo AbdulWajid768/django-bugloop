@@ -89,6 +89,8 @@ def client_ip(request) -> str:
         parsed = ipaddress.ip_address(address)
     except ValueError:
         return ""
+    # A server listening on IPv6 sees 192.0.2.1 as ::ffff:192.0.2.1.
+    parsed = getattr(parsed, "ipv4_mapped", None) or parsed
     if not proxies and (parsed.is_private or parsed.is_loopback):
         return ""  # probably a proxy nobody configured
     if parsed.version == 6:

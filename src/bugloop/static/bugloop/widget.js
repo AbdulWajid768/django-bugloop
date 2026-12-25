@@ -1,9 +1,13 @@
 /*! django-bugloop widget. No dependencies, no build step. */
 (() => {
   "use strict";
-  if (window.Bugloop) return;
-
   const script = document.currentScript;
+  if (window.Bugloop) {
+    // Loaded again, by a framework that replaced the body: put the button back.
+    if (script?.dataset.bugloopEndpoint) window.Bugloop.init();
+    return;
+  }
+
   const HEADER = "x-bugloop-id";
   const MAX_ENTRIES = 20;
   const MAX_IDS = 10;
@@ -649,6 +653,16 @@ a { color: var(--accent); }
     if (!config.capture_url || !stylesAllowed()) throw new Error("Capture is not possible here");
     await loadCapture();
     const [left, top] = [scrollX, scrollY];
+    // The library swaps some elements (canvas, video, iframe) for another one
+    // without their attributes, so privacy is decided on the original. It asks
+    // the filter about an element, then its children, then hands over the clone;
+    // children of a private element are all refused, so the next clone is its own.
+    let hideNext = false;
+    const hidden = new WeakSet();
+    const inPrivateFrame = (node) => {
+      const frame = node.ownerDocument?.defaultView?.frameElement;
+      return Boolean(frame) && (isPrivate(frame) || inPrivateFrame(frame));
+    };
     const image = window.modernScreenshot.domToCanvas(document.documentElement, {
       width: innerWidth,
       height: innerHeight,
@@ -658,12 +672,19 @@ a { color: var(--accent); }
       timeout: 8000,
       ...(styleElementsAllowed() ? {} : { font: false }),
       // Leave out the widget, and everything inside a private element.
-      filter: (node) => node !== host && !(node.parentElement && isPrivate(node.parentElement)),
+      filter: (node) => {
+        const parent = node.parentElement || node.getRootNode().host;
+        if (node === host || (parent && isPrivate(parent)) || inPrivateFrame(node)) return false;
+        hideNext = node.nodeType === 1 && isPrivate(node);
+        return true;
+      },
       onCloneEachNode: (clone) => {
         if (clone.nodeType !== 1 || !clone.style) return;
         // The page is moved up by the scroll distance; fixed things must not be.
         if (clone.style.position === "fixed") clone.style.translate = `${left}px ${top}px`;
-        if (!isPrivate(clone)) return;
+        if (hideNext || isPrivate(clone)) hidden.add(clone);
+        hideNext = false;
+        if (!hidden.has(clone)) return;
         for (const name of ["value", "placeholder", "src", "srcset", "poster"]) clone.removeAttribute(name);
         clone.replaceChildren();
         clone.style.background = "#9aa3ad";

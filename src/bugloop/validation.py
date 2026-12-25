@@ -10,7 +10,7 @@ from django.core.validators import validate_email
 from django.utils.translation import gettext as _
 
 from . import conf
-from .scrub import clean_url, scrub_text
+from .scrub import clean_url, newlines, scrub_text
 
 MAX_TEXT = 5000
 MAX_CONTEXT = 64 * 1024
@@ -125,7 +125,7 @@ def clean_report(post, uploads, user) -> dict:
     """Return the arguments for ``services.create_report``."""
     errors, values = {}, {}
     for name in ("description", "expected", "steps"):
-        text = post.get(name, "").strip()
+        text = newlines(post.get(name, "")).strip()
         if len(text) > MAX_TEXT:
             errors[name] = _("Please use at most %(limit)s characters.") % {"limit": MAX_TEXT}
         values[name] = scrub_text(text, MAX_TEXT)

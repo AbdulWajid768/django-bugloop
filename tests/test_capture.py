@@ -9,9 +9,11 @@ from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.core.signals import got_request_exception
 from django.db import connection, connections
+from django.http import StreamingHttpResponse
 from django.test import AsyncClient, Client
 
 from bugloop import capture, capture_exception
+from bugloop.middleware import BugloopMiddleware
 from bugloop.models import ErrorEvent, Report
 
 HEADER = "X-Bugloop-ID"
@@ -209,3 +211,20 @@ def test_views_with_the_same_method_name_are_told_apart(visitor):
     visitor.get("/api/boom/")
     visitor.get("/api/handled/")
     assert ErrorEvent.objects.values("fingerprint").distinct().count() == 2
+
+
+@pytest.mark.django_db
+def test_errors_caught_while_streaming(rf):
+    def answer(request):
+        def body():
+            try:
+                raise ValueError("late")
+            except ValueError as error:
+                capture_exception(error, request)
+            yield b"x"
+
+        return StreamingHttpResponse(body())
+
+    response = BugloopMiddleware(answer)(rf.get("/"))
+    assert b"".join(response) == b"x"
+    assert str(ErrorEvent.objects.get().request_id) == response["X-Bugloop-ID"]

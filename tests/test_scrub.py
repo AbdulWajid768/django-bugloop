@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from bugloop.scrub import clean_url, scrub_source, scrub_text
@@ -87,3 +89,15 @@ def test_source_stays_readable():
 def test_custom_scrubber_runs_as_well(bugloop):
     bugloop(SCRUBBER=lambda text: text.replace("Maria", "[name]"))
     assert scrub_text("Maria password=x1") == "[name] password=[removed]"
+
+
+@pytest.mark.parametrize("piece", ["token", "a", "/", "a.", "eyJ-", "http://", "password "])
+def test_hostile_text_is_cleaned_quickly(piece):
+    start = time.perf_counter()
+    scrub_text((piece * 7000)[:7000])
+    scrub_source(piece * 200)
+    assert time.perf_counter() - start < 2
+
+
+def test_half_an_emoji_is_removed():
+    assert scrub_text("sad \ud83d face \U0001f600") == "sad  face \U0001f600"

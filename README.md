@@ -77,7 +77,7 @@ messages and static files apps that a new Django project already has.
   | `bugloop_maintenance` | daily | closes unanswered reports, deletes old data |
 
 - **Keep `bugloop_private/` out of version control.** Screenshots are stored there,
-  next to `manage.py`, unless you set [`STORAGE`](docs/settings.md).
+  next to `manage.py`, unless you set [`STORAGE`](https://github.com/AbdulWajid768/django-bugloop/blob/main/docs/settings.md).
 - **Use a shared cache** such as Redis. With Django's default cache, rate limits
   apply to each process separately.
 
@@ -179,9 +179,9 @@ Support staff can work without the last one.
 
 ## More
 
-- [Settings](docs/settings.md)
-- [Privacy and limits](docs/privacy.md): what is stored, for how long, and what is not caught
-- [Changelog](CHANGELOG.md)
+- [Settings](https://github.com/AbdulWajid768/django-bugloop/blob/main/docs/settings.md)
+- [Privacy and limits](https://github.com/AbdulWajid768/django-bugloop/blob/main/docs/privacy.md): what is stored, for how long, and what is not caught
+- [Changelog](https://github.com/AbdulWajid768/django-bugloop/blob/main/CHANGELOG.md)
 
 ## Development
 

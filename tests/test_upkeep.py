@@ -5,7 +5,7 @@ from io import StringIO
 
 import pytest
 from django.core.checks import run_checks
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.template import Context, Template
 from django.utils import timezone
 from django.utils.functional import empty
@@ -119,3 +119,16 @@ def test_crash_form_is_silent_without_an_error():
 
 def test_no_missing_migrations():
     call_command("makemigrations", "bugloop", check=True, dry_run=True, verbosity=0)
+
+
+@pytest.mark.parametrize("email", ["", "  "])
+def test_erase_needs_an_address(email):
+    make()  # a guest who left no address
+    with pytest.raises(CommandError):
+        call_command("bugloop_erase", email=email)
+    assert Report.objects.count() == 1
+
+
+def test_a_single_address_must_be_in_a_list(bugloop):
+    bugloop(NOTIFY_EMAILS="team@example.com")
+    assert "bugloop.E008" in ids()

@@ -50,6 +50,8 @@ class BugloopMiddleware:
 
     @staticmethod
     def finish(request, response):
+        # A streamed body is produced later: errors caught there are saved at once.
+        request._bugloop_pending = None
         response[HEADER] = str(request.bugloop_id)
         # Scripts on another origin can only read headers that are listed here.
         # The site has already decided to answer that origin.

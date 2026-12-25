@@ -461,3 +461,55 @@ def test_failures_noted_by_the_page_itself(shop, live_server):
     urls = [r["url"] for r in report.context["requests"]]
     assert sorted(urls) == ["/api/boom/", "/boom/"]
     assert sorted(e.route for e in report.errors.all()) == ["api/boom/", "boom/"]
+
+
+def test_capture_hides_masked_canvas_video_and_frame(page, live_server):
+    page.goto(f"{live_server.url}/plain/")
+    page.evaluate(
+        """() => {
+          const paint = (canvas) => {
+            canvas.width = canvas.height = 60;
+            const pen = canvas.getContext('2d');
+            pen.fillStyle = '#ff00ff'; pen.fillRect(0, 0, 60, 60);
+            return canvas;
+          };
+          const place = (element, top) => {
+            element.setAttribute('data-bugloop-mask', '');
+            element.style.cssText =
+              `position:absolute;left:300px;top:${top}px;width:60px;height:60px;border:0`;
+            document.body.append(element);
+          };
+          place(paint(document.createElement('canvas')), 20);
+          const video = document.createElement('video');
+          video.poster = paint(document.createElement('canvas')).toDataURL();
+          place(video, 100);
+          const frame = document.createElement('iframe');
+          const ready = new Promise((done) => { frame.onload = done; });
+          frame.srcdoc = '<body style="margin:0"><p style="margin:0;height:60px;background:#ff00ff">';
+          place(frame, 180);
+          return ready;
+        }"""
+    )
+    open_widget(page)
+    page.get_by_role("button", name="Capture this page").click()
+    page.get_by_role("heading", name="Mark up the image").wait_for()
+    page.get_by_role("button", name="Use this image").click()
+    submit(page)
+    found = {color for _, color in stored_image().getcolors(1 << 24)}
+    assert (255, 0, 255) not in found
+
+
+def test_button_returns_after_the_body_is_replaced(page, live_server):
+    page.goto(f"{live_server.url}/plain/")
+    page.evaluate(
+        """() => {  // what Turbo does on navigation
+          const old = document.querySelector('script[data-bugloop-endpoint]');
+          const script = document.createElement('script');
+          for (const { name, value } of old.attributes) script.setAttribute(name, value);
+          const body = document.createElement('body');
+          body.append(script);
+          document.body.replaceWith(body);
+        }"""
+    )
+    open_widget(page)
+    submit(page)

@@ -33,6 +33,12 @@ classifiers = [
 ]
 dependencies = ["Django>=5.2"]
 
+[project.urls]
+Homepage = "https://github.com/AbdulWajid768/django-bugloop"
+Documentation = "https://github.com/AbdulWajid768/django-bugloop#readme"
+Changelog = "https://github.com/AbdulWajid768/django-bugloop/blob/main/CHANGELOG.md"
+Issues = "https://github.com/AbdulWajid768/django-bugloop/issues"
+
 [project.optional-dependencies]
 drf = ["djangorestframework>=3.15"]
 celery = ["celery>=5.4"]

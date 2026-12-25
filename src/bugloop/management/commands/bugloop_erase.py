@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Q
 
 from ...models import ErrorEvent, Report
@@ -14,6 +14,9 @@ class Command(BaseCommand):
         parser.add_argument("--dry-run", action="store_true", help="Only show what would go.")
 
     def handle(self, *args, email, dry_run, **options):
+        email = email.strip()
+        if not email:  # would match every report without an address
+            raise CommandError("--email must not be empty.")
         field = get_user_model().get_email_field_name()
         users = get_user_model()._default_manager.filter(**{f"{field}__iexact": email})
         user_ids = list(users.values_list("pk", flat=True))

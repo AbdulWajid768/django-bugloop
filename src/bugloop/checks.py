@@ -47,7 +47,15 @@ def check_settings(app_configs=None, **kwargs):
                 id="bugloop.E003",
             )
         )
-    if not conf.get("NOTIFY_EMAILS"):
+    if isinstance(conf.get("NOTIFY_EMAILS"), str):
+        found.append(
+            Error(
+                "BUGLOOP['NOTIFY_EMAILS'] is a string, not a list of addresses.",
+                hint="Write ['team@example.com'], with brackets.",
+                id="bugloop.E008",
+            )
+        )
+    elif not conf.get("NOTIFY_EMAILS"):
         found.append(
             Warning(
                 "BUGLOOP['NOTIFY_EMAILS'] is empty, so nobody hears about new reports.",

@@ -14,9 +14,11 @@ from . import conf
 REMOVED = "[removed]"
 OPAQUE = "[id]"
 
+# Starts at the beginning of a word and looks for the secret part only once:
+# anything looser takes minutes on text such as "tokentokentoken...".
 _SECRET_NAME = (
-    r"[\w-]*(?:passw(?:or)?d|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key"
-    r"|credential|csrf|session[_-]?id|signature)[\w-]*"
+    r"(?<![\w-])(?=[\w-]*(?:passw(?:or)?d|passwd|secret|token|api[_-]?key|private[_-]?key"
+    r"|access[_-]?key|credential|csrf|session[_-]?id|signature))[\w-]+"
 )
 _UUID = r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"
 
@@ -49,7 +51,8 @@ _PATTERNS = [
 _ABSOLUTE_URL = re.compile(r"\bhttps?://[^\s\"'<>\\]+", re.I)
 _PATH_QUERY = re.compile(r"/[^\s?#\"'<>]*\?[\w.\[\]%-]+=[^\s\"'<>]*")
 _PATH_UUID = re.compile(rf"(?<=/){_UUID}(?![\w-])")
-_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+# Control characters, and halves of a split emoji, which databases refuse.
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]")
 
 _SOURCE_PATTERNS = [
     # PASSWORD = "literal"
